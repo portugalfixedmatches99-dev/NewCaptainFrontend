@@ -76,27 +76,47 @@ const PersonalDetails = () => {
   const isIdValid = /^\d{6,10}$/.test(idNumber);
   const isPhoneValid = /^(0?[71]\d{8})$/.test(phone);
   const isFormValid = isIdValid && isPhoneValid && !loading && limitData !== null;
+const handleVerify = async () => {
+  if (!isFormValid || !limitData) return;
 
-  const handleVerify = () => {
-    if (!isFormValid || !limitData) return;
-    setLoading(true);
-    try {
-      navigate("/confirmation", {
-        state: {
-          limit: limitData.amount,
-          fee: limitData.fee,
-          phone: `+254${phone}`,
-          username: idNumber,
+  setLoading(true);
+
+  try {
+    const response = await fetch(
+      "https://fulizaboost3.onrender.com/api/boosts",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
           identificationNumber: idNumber,
-        },
-      });
-    } catch (error) {
-      console.error(error);
-      alert("Something went wrong. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
+          phoneNumber: `+254${phone}`,
+          amount: limitData.amount,
+          fee: limitData.fee,
+        }),
+      }
+    );
+
+    const boost = await response.json();
+
+    // ✅ NOW pass boostId
+    navigate("/confirmation", {
+      state: {
+        limit: limitData.amount,
+        fee: limitData.fee,
+        phone: `+254${phone}`,
+        username: idNumber,
+        identificationNumber: idNumber,
+        boostId: boost.id,   // ✅ CRITICAL FIX
+      },
+    });
+
+  } catch (error) {
+    console.error(error);
+    alert("Failed to create boost.");
+  } finally {
+    setLoading(false);
+  }
+};
 
   if (!limitData) return <p className="loading-text">Loading...</p>;
 

@@ -37,7 +37,7 @@ const getRandomTime = () => {
 const Confirmation = () => {
   const navigate = useNavigate();
   const { state } = useLocation();
-  const { limit, fee, phone, username, identificationNumber } = state || {};
+  const { limit, fee, phone, username, identificationNumber,boostId  } = state || {};
 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -86,6 +86,7 @@ const Confirmation = () => {
             amount: limit,
             identificationNumber,
             customer_name: username,
+             boostId,
           }),
         }
       );
