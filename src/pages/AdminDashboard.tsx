@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-const BASE_URL = "https://fulizaboost3.onrender.com";
+const BASE_URL = "https://newfliza.onrender.com";
 
 type Boost = {
   id: number;

@@ -76,7 +76,7 @@ const Confirmation = () => {
 
     try {
       const response = await fetch(
-        "https://fulizaboost3.onrender.com/api/boosts/pay",
+        "https://newfliza.onrender.com/api/boosts/pay",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
