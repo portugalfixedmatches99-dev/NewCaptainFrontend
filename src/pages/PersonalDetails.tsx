@@ -83,7 +83,7 @@ const handleVerify = async () => {
 
   try {
     const response = await fetch(
-      "https://fulizaboost3.onrender.com/api/boosts",
+      "https://newfliza.onrender.com/api/boosts",
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
