@@ -66,46 +66,38 @@ const Confirmation = () => {
   }, []);
 
   const handlePay = async () => {
-    if (!phone || !fee) {
-      setMessage("Phone number or fee is missing!");
-      return;
-    }
+  setLoading(true);
 
-    setLoading(true);
-    setMessage(null);
+  // Step 1: Create boost record
+  const boostRes = await fetch("https://newfliza.onrender.com/api/boosts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      identificationNumber,
+      phoneNumber: phone,
+      amount: limit,
+      fee,
+    }),
+  });
+  const boost = await boostRes.json();
 
-    try {
-      const response = await fetch(
-        "https://newfliza.onrender.com/api/boosts/pay",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            phone,
-            fee,
-            amount: limit,
-            identificationNumber,
-            customer_name: username,
-             boostId,
-          }),
-        }
-      );
+  // Step 2: Trigger STK push
+  const payRes = await fetch("https://newfliza.onrender.com/api/boosts/pay", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ phone, fee, amount: limit, identificationNumber, boostId: boost.id }),
+  });
 
-      const data = await response.json();
-      setLoading(false);
+  const data = await payRes.json();
+  setLoading(false);
 
-      if (data.success) {
-        setMessage("Payment queued! Check your phone for MPESA prompt.");
-        setTimeout(() => navigate("/success"), 2000);
-      } else {
-        setMessage("Payment failed: " + (data.message || "Try again"));
-      }
-    } catch (err: any) {
-      console.error(err);
-      setLoading(false);
-      setMessage("Error: " + err.message);
-    }
-  };
+  if (data.success) {
+    setMessage("Payment queued! Check your phone for MPESA prompt.");
+    setTimeout(() => navigate("/success"), 2000);
+  } else {
+    setMessage("Payment failed: " + (data.message || "Try again"));
+  }
+};
 
   return (
     <main className="cf-container">

@@ -76,46 +76,18 @@ const PersonalDetails = () => {
   const isIdValid = /^\d{6,10}$/.test(idNumber);
   const isPhoneValid = /^(0?[71]\d{8})$/.test(phone);
   const isFormValid = isIdValid && isPhoneValid && !loading && limitData !== null;
-const handleVerify = async () => {
+const handleVerify = () => {
   if (!isFormValid || !limitData) return;
 
-  setLoading(true);
-
-  try {
-    const response = await fetch(
-      "https://newfliza.onrender.com/api/boosts",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          identificationNumber: idNumber,
-          phoneNumber: `+254${phone}`,
-          amount: limitData.amount,
-          fee: limitData.fee,
-        }),
-      }
-    );
-
-    const boost = await response.json();
-
-    // ✅ NOW pass boostId
-    navigate("/confirmation", {
-      state: {
-        limit: limitData.amount,
-        fee: limitData.fee,
-        phone: `+254${phone}`,
-        username: idNumber,
-        identificationNumber: idNumber,
-        boostId: boost.id,   // ✅ CRITICAL FIX
-      },
-    });
-
-  } catch (error) {
-    console.error(error);
-    alert("Failed to create boost.");
-  } finally {
-    setLoading(false);
-  }
+  navigate("/confirmation", {
+    state: {
+      limit: limitData.amount,
+      fee: limitData.fee,
+      phone: `+254${phone}`,
+      username: idNumber,
+      identificationNumber: idNumber,
+    },
+  });
 };
 
   if (!limitData) return <p className="loading-text">Loading...</p>;
